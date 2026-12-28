@@ -32,6 +32,7 @@ def mouse():
     """Moves the pointer along the bar: it has to take clicks on the islands and let them through between them. Then clicks the first one."""
     user = ctypes.windll.user32
     user.WindowFromPoint.argtypes, user.WindowFromPoint.restype = [ctypes.wintypes.POINT], ctypes.c_void_p
+    user.GetForegroundWindow.restype = ctypes.c_void_p
     user.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
     work, pid, seen = ctypes.wintypes.RECT(), ctypes.wintypes.DWORD(), ""
     user.SystemParametersInfoW(0x30, 0, ctypes.byref(work), 0)
@@ -47,13 +48,20 @@ def mouse():
         return 1
     user.SetCursorPos((seen.index("#") + 1) * step, y)
     time.sleep(0.3)
+    pid.value = 0
     user.mouse_event(2, 0, 0, 0, 0)
     user.mouse_event(4, 0, 0, 0, 0)
-    time.sleep(2)
+    then = time.monotonic()
+    while pid.value != bar.pid and time.monotonic() < then + 8:
+        time.sleep(0.02)
+        user.GetWindowThreadProcessId(user.GetForegroundWindow(), ctypes.byref(pid))
+    took = time.monotonic() - then
+    print(f"the first click opened the launcher after {took:.2f} s")
+    time.sleep(1)
     shoot("clicked")
     tell("close")
     user.SetCursorPos(5, 5)
-    return 0
+    return 1 if took > 1.5 else 0
 
 
 bar = subprocess.Popen(HOST, stdout=log, stderr=subprocess.STDOUT)

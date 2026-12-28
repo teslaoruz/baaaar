@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -861,7 +862,9 @@ def main():
     app.aboutToQuit.connect(system.leave)
     if not shot:
         listen(app)
-        if WINDOWS:                   # the way to end a program that has no window of its own
+        if WINDOWS:
+            threading.Thread(target=system.warm, args=([e.about["icon"] for e in list(entries._by.values())],), daemon=True).start()
+            # The way to end a program that has no window of its own.
             tray, menu = QSystemTrayIcon(app.windowIcon(), app), QMenu()
             menu.addAction("Settings", lambda: IpcHandler.here.call("toggle", "settings"))
             menu.addAction("Quit", app.quit)

@@ -3,6 +3,7 @@ import ast
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,7 +61,8 @@ if os.name == "nt":
     assert "C:" in win.answer(["df", "-l"])
     found = win.apps()
     print(len(found), "apps:", ", ".join(a["name"] for a in found[:12]))
+    then = time.monotonic()
     bare = [a["name"] for a in found if win.icon(a["icon"]).isNull()]
-    print("without an icon:", bare)
+    print(f"icons read in {time.monotonic() - then:.1f} s, without one:", bare)
     assert len(found) > 20 and len(bare) < len(found) / 10
 print("ok")

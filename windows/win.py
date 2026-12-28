@@ -140,24 +140,36 @@ class BITMAPINFO(Structure):
     _fields_ = [("size", DWORD), ("width", c_long), ("height", c_long), ("planes", c_ushort), ("depth", c_ushort), ("rest", DWORD * 6), ("colours", DWORD * 3)]
 
 
-icons = {}
+pictures = {}
 
 
 def icon(name):
     """The picture the shell shows for an app or a file."""
-    if name not in icons:
-        icons[name] = QIcon()
+    return QIcon(QPixmap.fromImage(picture(name)))
+
+
+def warm(names):
+    """Reads icons ahead, in a thread: a hundred of them take seconds, and the launcher would stand still for that when it opens."""
+    ctypes.oledll.ole32.CoInitializeEx(None, 2)
+    for name in names:
+        picture(name)
+
+
+def picture(name):
+    if name not in pictures:
+        found = QImage()
         try:
             item = c_void_p()
             f = says(shell, "SHCreateItemFromParsingName", ctypes.HRESULT, c_wchar_p, c_void_p, c_void_p, POINTER(c_void_p))
             f(name, None, byref(GUID("bcc18b79-ba16-442f-80c4-8a59c30c463b")), byref(item))
             bitmap = Com(item).get(3, (wintypes.SIZE, c_int), wintypes.SIZE(96, 96), 0x4)       # the icon, never a preview
             handle, bitmap.at = bitmap.at, None         # it is a bitmap, which is freed in another way
-            icons[name] = QIcon(QPixmap.fromImage(image(handle)))
+            found = image(handle)
             gdi.DeleteObject(handle)
         except OSError:
             pass
-    return icons[name]
+        pictures[name] = found        # only now: the other thread may look at any moment
+    return pictures[name]
 
 
 def image(handle):
