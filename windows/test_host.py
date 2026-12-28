@@ -59,5 +59,7 @@ if os.name == "nt":
     assert "C:" in win.answer(["df", "-l"])
     found = win.apps()
     print(len(found), "apps:", ", ".join(a["name"] for a in found[:12]))
-    assert found and not win.icon(found[0]["icon"]).isNull()
+    bare = [a["name"] for a in found if win.icon(a["icon"]).isNull()]
+    print("without an icon:", bare)
+    assert len(found) > 20 and len(bare) < len(found) / 10
 print("ok")

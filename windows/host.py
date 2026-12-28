@@ -25,7 +25,7 @@ from PySide6.QtCore import (Property, QAbstractListModel, QByteArray, QFileSyste
                             QProcess, QProcessEnvironment, QSize, Qt, QTimer, QUrl, Signal, Slot, Q_ARG, Q_RETURN_ARG)
 from PySide6.QtGui import QColor, QFontDatabase, QIcon, QImage, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
-from PySide6.QtQml import (QmlAttached, QmlElement, QQmlApplicationEngine, QQmlComponent, QQmlEngine,
+from PySide6.QtQml import (QJSValue, QmlAttached, QmlElement, QQmlApplicationEngine, QQmlComponent, QQmlEngine,
                            qmlRegisterSingletonInstance, qmlRegisterType)
 from PySide6.QtQuick import QQuickImageProvider, QQuickWindow
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
@@ -283,6 +283,8 @@ class Panels(QObject):
 
     @Slot(QQuickWindow, "QVariant")
     def mask(self, window, places):
+        if isinstance(places, QJSValue):
+            places = places.toVariant()
         system.window_mask(window, places)
 
     @Slot(QQuickWindow, int, bool)

@@ -27,9 +27,10 @@ Singleton {
     readonly property color glow: Qt.alpha(text, 0.08)
     readonly property color rim: k.fill === "outline" ? Qt.alpha(accent, 0.75) : Qt.alpha(text, dark ? 0.12 : 0.11)
 
+    // Windows has no blur for windows like these, and words behind a panel would show through it.
     // Without a surface of their own islands are bare, but a panel always needs one to be readable.
     readonly property color island: Qt.alpha(back, k.fill === "glass" ? k.opacity : k.fill === "solid" ? 1 : k.fill === "outline" ? k.opacity : 0)
-    readonly property color panel: Qt.alpha(back, k.fill === "solid" ? 1 : k.fill === "glass" ? Math.min(1, k.opacity + (dark ? 0.12 : 0.22)) : 0.94)
+    readonly property color panel: Qt.alpha(back, k.fill === "solid" || Wm.desktop === "Windows" ? 1 : k.fill === "glass" ? Math.min(1, k.opacity + (dark ? 0.12 : 0.22)) : 0.94)
     readonly property bool blur: k.blur && k.fill !== "solid" && k.fill !== "none"
     readonly property bool plain: k.colour === "mono"
     readonly property bool quiet: plain || k.colour === "duo"      // icons in the colour of the text

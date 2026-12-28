@@ -90,7 +90,7 @@ def window_added(window):
 
 
 def window_mask(window, places):
-    pass
+    assert places is None or all(len(p) == 5 for p in places), places      # what win.py relies on
 
 
 def window_reserve(window, height, bottom):

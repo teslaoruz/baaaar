@@ -137,7 +137,7 @@ Panel {
             width: 164; spacing: 3
             Row {
                 spacing: 2; leftPadding: 6
-                Image { width: 28; height: 28; source: "file://" + Quickshell.shellPath("assets/logo.svg"); sourceSize: Qt.size(56, 56) }
+                Image { width: 28; height: 28; source: "file://" + Quickshell.shellPath("assets/sheep.svg"); sourceSize: Qt.size(56, 56) }
                 Txt { height: 34; text: "Settings"; size: 19; leftPadding: 8 }
             }
             Field { id: seek; width: 164; implicitHeight: 34; icon: "search"; hint: "Search"; onEdited: t => { root.sought = t.trim().toLowerCase(); view.contentY = 0 } }

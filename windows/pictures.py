@@ -1,4 +1,7 @@
 """python windows/pictures.py <folder> [panel…] : starts the bar, opens each panel and photographs the whole screen."""
+import ctypes
+import ctypes.wintypes
+import os
 import subprocess
 import sys
 import time
@@ -25,6 +28,34 @@ def tell(*words):
     return r.returncode
 
 
+def mouse():
+    """Moves the pointer along the bar: it has to take clicks on the islands and let them through between them. Then clicks the first one."""
+    user = ctypes.windll.user32
+    user.WindowFromPoint.argtypes, user.WindowFromPoint.restype = [ctypes.wintypes.POINT], ctypes.c_void_p
+    user.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    work, pid, seen = ctypes.wintypes.RECT(), ctypes.wintypes.DWORD(), ""
+    user.SystemParametersInfoW(0x30, 0, ctypes.byref(work), 0)
+    step, y = 12, work.bottom + 20
+    for x in range(0, work.right, step):
+        user.SetCursorPos(x, y)
+        time.sleep(0.07)
+        user.GetWindowThreadProcessId(user.WindowFromPoint(ctypes.wintypes.POINT(x, y)), ctypes.byref(pid))
+        seen += "#" if pid.value == bar.pid else "."
+    print("takes clicks:", seen)
+    if "#" not in seen or "." not in seen.strip("."):
+        print("the bar takes the wrong clicks")
+        return 1
+    user.SetCursorPos((seen.index("#") + 1) * step, y)
+    time.sleep(0.3)
+    user.mouse_event(2, 0, 0, 0, 0)
+    user.mouse_event(4, 0, 0, 0, 0)
+    time.sleep(2)
+    shoot("clicked")
+    tell("close")
+    user.SetCursorPos(5, 5)
+    return 0
+
+
 bar = subprocess.Popen(HOST, stdout=log, stderr=subprocess.STDOUT)
 for _ in range(40):                   # reading the Start menu can take a while the first time
     time.sleep(1)
@@ -32,7 +63,7 @@ for _ in range(40):                   # reading the Start menu can take a while 
         break
 time.sleep(4)
 shoot("bar")
-failed = 0
+failed = mouse() if os.name == "nt" else 0
 for p in panels:
     failed += tell("toggle", p)
     time.sleep(3)

@@ -15,6 +15,6 @@ Mod {
         bar.show("companion", parent.parent.parent, file ? "file:" + file : "words:" + (urls.join(" ") || drop.text))
         drop.accept(Qt.CopyAction)
     }
-    Mark { size: Math.round(root.o.mark === "sheep" ? Math.min(32, root.bar.b.height * 0.64) : Math.min(26, root.bar.b.height * 0.46)); ink: root.ink; anchors.verticalCenter: parent.verticalCenter }
+    Mark { size: Math.round(root.o.mark === "sheep" ? Math.min(34, root.bar.b.height * 0.66) : Math.min(26, root.bar.b.height * 0.46)); ink: root.ink; anchors.verticalCenter: parent.verticalCenter }
     Reveal { open: root.o.words && !!root.words; Txt { text: root.words; width: 200; anchors.verticalCenter: parent.verticalCenter } }
 }
