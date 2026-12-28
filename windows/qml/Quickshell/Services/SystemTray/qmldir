@@ -1,0 +1,3 @@
+module Quickshell.Services.SystemTray
+import HostSystemTray
+Status 1.0 Status.qml

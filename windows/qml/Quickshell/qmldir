@@ -1,0 +1,12 @@
+module Quickshell
+import Host
+Edges 1.0 Edges.qml
+ExclusionMode 1.0 ExclusionMode.qml
+Intersection 1.0 Intersection.qml
+LazyLoader 1.0 LazyLoader.qml
+PanelWindow 1.0 PanelWindow.qml
+Region 1.0 Region.qml
+ShellRoot 1.0 ShellRoot.qml
+Singleton 1.0 Singleton.qml
+SystemClock 1.0 SystemClock.qml
+Variants 1.0 Variants.qml

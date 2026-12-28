@@ -1,0 +1,3 @@
+module Quickshell.Services.Mpris
+import HostMpris
+MprisLoopState 1.0 MprisLoopState.qml

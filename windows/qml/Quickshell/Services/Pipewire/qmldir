@@ -1,0 +1,3 @@
+module Quickshell.Services.Pipewire
+import HostPipewire
+PwObjectTracker 1.0 PwObjectTracker.qml

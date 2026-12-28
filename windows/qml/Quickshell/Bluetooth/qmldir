@@ -1,0 +1,2 @@
+module Quickshell.Bluetooth
+import HostBluetooth

@@ -1,0 +1,5 @@
+module Quickshell.Wayland
+import HostWayland
+IdleInhibitor 1.0 IdleInhibitor.qml
+WlrKeyboardFocus 1.0 WlrKeyboardFocus.qml
+WlrLayer 1.0 WlrLayer.qml
