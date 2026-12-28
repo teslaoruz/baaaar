@@ -1,4 +1,5 @@
-"""python windows/pictures.py <folder> [panel…] : starts the bar, opens each panel and photographs the whole screen."""
+"""python windows/pictures.py <folder> [panel…] : starts the bar, opens each panel and photographs the whole screen.
+BAAAAR_EXE: an installed bar to do that with."""
 import ctypes
 import ctypes.wintypes
 import os
@@ -9,9 +10,36 @@ from pathlib import Path
 
 from PySide6.QtGui import QGuiApplication
 
-HOST = [sys.executable, str(Path(__file__).resolve().parent / "host.py")]
+os.environ["USERNAME"] = "Sam"       # a name for the pictures that belongs to nobody
+
+
+def paper(to):
+    """A quiet background of our own."""
+    from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter
+    image = QImage(1600, 900, QImage.Format.Format_RGB32)
+    p, g = QPainter(image), QLinearGradient(0, 0, 1600, 900)
+    for at, colour in ((0, "#8fb7c9"), (0.55, "#c9d8c5"), (1, "#f0d9a8")):
+        g.setColorAt(at, QColor(colour))
+    p.fillRect(image.rect(), g)
+    p.end()
+    return image.save(str(to))
+
+
+def larger():
+    mode = ctypes.create_string_buffer(220)          # DEVMODEW
+    ctypes.memmove(ctypes.addressof(mode) + 68, (220).to_bytes(2, "little"), 2)
+    ctypes.memmove(ctypes.addressof(mode) + 72, (0x180000).to_bytes(4, "little"), 4)
+    ctypes.memmove(ctypes.addressof(mode) + 172, (1600).to_bytes(4, "little") + (900).to_bytes(4, "little"), 8)
+    print("a larger screen:", ctypes.windll.user32.ChangeDisplaySettingsW(mode, 0) == 0)
+
+
+HOST = [os.environ["BAAAAR_EXE"]] if "BAAAAR_EXE" in os.environ else [sys.executable, str(Path(__file__).resolve().parent / "host.py")]
 out, panels = Path(sys.argv[1]), sys.argv[2:]
 out.mkdir(parents=True, exist_ok=True)
+if os.name == "nt":
+    larger()
+    paper(out / "paper.png")
+    ctypes.windll.user32.SystemParametersInfoW(20, 0, str((out / "paper.png").resolve()), 3)
 app = QGuiApplication([])
 log = (out / "log.txt").open("w+", encoding="utf-8")
 
@@ -76,6 +104,15 @@ for p in panels:
     failed += tell("toggle", p)
     time.sleep(3)
     shoot(p.replace(":", "-"))
+    failed += tell("close")
+    time.sleep(1)
+failed += tell("set", "look.theme", '"dark"')
+time.sleep(1)
+shoot("bar-dark")
+for p in panels[:2]:
+    failed += tell("toggle", p)
+    time.sleep(3)
+    shoot(f"{p}-dark")
     failed += tell("close")
     time.sleep(1)
 failed += tell("quit")

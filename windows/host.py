@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import (Property, QAbstractListModel, QByteArray, QFileSystemWatcher, QMetaObject, QModelIndex, QObject,
-                            QProcess, QProcessEnvironment, QSize, Qt, QTimer, QUrl, Signal, Slot, Q_ARG, Q_RETURN_ARG)
+                            QProcess, QProcessEnvironment, QSize, Qt, QTimer, QUrl, Signal, Slot, Q_ARG, Q_RETURN_ARG, qInstallMessageHandler)
 from PySide6.QtGui import QColor, QFontDatabase, QIcon, QImage, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtQml import (QJSValue, QmlAttached, QmlElement, QQmlApplicationEngine, QQmlComponent, QQmlEngine,
@@ -31,7 +31,7 @@ from PySide6.QtQml import (QJSValue, QmlAttached, QmlElement, QQmlApplicationEng
 from PySide6.QtQuick import QQuickImageProvider, QQuickWindow
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-APP = Path(__file__).resolve().parent.parent
+APP = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))      # the first when it is installed
 WINDOWS = os.name == "nt"
 if WINDOWS:
     import win as system
@@ -827,6 +827,9 @@ def main():
             print((said or {}).get("said", ""), end="")
             error = "the bar is not running" if said is None else said.get("error")
             return print(error, file=sys.stderr) or 1 if error else 0
+    if sys.stdout is None:            # an installed bar has no console; what goes wrong is to be found somewhere
+        sys.stdout = sys.stderr = open(Path(tempfile.gettempdir()) / "baaaar-log.txt", "w", buffering=1, encoding="utf-8")
+        qInstallMessageHandler(lambda kind, context, text: print(text))
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)
