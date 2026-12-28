@@ -1,5 +1,5 @@
 // The companion's face: a sheep. On the bar it looks over the edge from behind, with its paws on it; in a panel it is a whole head.
-// It turns amber and comes up when somebody needs you, and is green with its eyes shut when something is done.
+// It comes up with an amber dot when somebody needs you, and shuts its eyes with a green one when something is done.
 // Its colours are its own: over the edge there is no bar behind it but whatever is on the screen, so it brings its own outline.
 import QtQuick
 import qs.core
@@ -16,7 +16,7 @@ Item {
     property bool thinking: false
     readonly property real u: size / 50
     readonly property real over: Math.ceil(33 * u)       // it never comes further over the edge than this
-    readonly property color wool: tone === "warn" ? "#ff9d5c" : tone === "good" ? "#7ad3a0" : "#fffdf7"
+    readonly property color wool: "#fffdf7"
     readonly property color dark: "#2b2540"
     readonly property bool shut: blink || tone === "good" || (Sys.quiet && !tone)
     readonly property bool up: tone === "warn"
@@ -58,10 +58,11 @@ Item {
             Puffs { rim: 1.4 }
             Puffs {}
             Spot { cx: 0; cy: -2; w: 30; h: 30 }
-            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 13.5; cy: root.up ? -11.5 : -8.5; w: 13.2; h: 7.2; rotation: modelData * (root.up ? -24 : 16); color: root.dark } }
+            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 18; cy: root.up ? -12 : -6; w: 12.5; h: 7.4; rotation: modelData * (root.up ? -28 : 36); color: root.dark } }
             Spot { cx: 0; cy: -4; w: 19; h: 24; color: root.dark }
             Repeater { model: [[-5, -15.5, 8.8], [0, -16.5, 10], [5, -15.5, 8.8]]; Spot { required property var modelData; cx: modelData[0]; cy: modelData[1]; w: modelData[2] } }
-            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 4.3 + root.glance * 1.8; cy: root.thinking ? -6.8 : -5.2; w: root.shut ? 5.2 : 4.8; h: root.shut ? 1.8 : 5.8; color: "#fffdf7" } }
+            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 4.4 + root.glance * 1.8; cy: root.thinking ? -6.8 : -5.2; w: root.shut ? 5.6 : 5.4; h: root.shut ? 2 : 6.4 } }
+            Spot { visible: root.tone !== ""; cx: 17; cy: -20; w: 13; color: root.tone === "warn" ? "#ff8a3d" : "#35b877"; border { width: 1.6 * root.u; color: root.dark } }
         }
     }
     Repeater {
@@ -71,7 +72,7 @@ Item {
             readonly property real out: Math.max(0, Math.min(1, rise.value / 8))
             width: 10 * root.u; height: 12.4 * root.u * out; radius: width / 2; visible: out > 0.1
             x: root.width / 2 + modelData * 13 * root.u - width / 2; y: root.height - 3.6 * root.u * out
-            antialiasing: true; color: "#fffdf7"; border { width: 1.4 * root.u; color: root.dark }
+            antialiasing: true; color: root.wool; border { width: 1.4 * root.u; color: root.dark }
         }
     }
 }
