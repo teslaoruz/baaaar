@@ -65,7 +65,7 @@ Singleton {
     readonly property var reminders: Config.state.reminders ?? []    // [{ at, text }]
 
     // ── The brain ──
-    readonly property bool clever: o.brain !== "none"
+    readonly property bool clever: o.brain !== "none" && Wm.desktop !== "Windows"      // shortcut: core/ask.sh has no counterpart in windows/win.py yet
     property var chat: Config.state.chat ?? []                // [{ me, text, file, wrong }]; `done` only until the bar restarts
     property string answer: ""                                // what has arrived so far
     property bool thinking: false

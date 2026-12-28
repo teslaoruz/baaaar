@@ -86,19 +86,19 @@ What is missing is left out or says so. If Noctalia is installed, its bar, notif
 - **Panels:** quick settings, system load, calendar with timer and to-dos, clipboard, screenshots, wallpapers.
 - **Shelf:** drop files, pictures or links on the bar and drag them out again somewhere else.
 - **The sheep** answers questions, sets reminders and changes the bar for you. It also watches your coding agents (Claude Code, Codex, Gemini CLI,
-  opencode): an **orange dot** means one needs you, a **green dot** means one is done.
+  opencode): an **orange dot** means one needs you, a **green dot** means one is done. (Linux only for now.)
 
 <table>
 <tr>
-<td><img src="docs/home.png" alt="The home panel with clock, timer, to-dos and calendar"></td>
-<td><img src="docs/quick.png" alt="Quick settings"></td>
-<td><img src="docs/system.png" alt="Processor, memory, network and disks"></td>
+<td valign="top"><img src="docs/home.png" alt="The home panel with clock, timer, to-dos and calendar"></td>
+<td valign="top"><img src="docs/quick.png" alt="Quick settings"></td>
+<td valign="top"><img src="docs/system.png" alt="Processor, memory, network and disks"></td>
 </tr>
 </table>
 
 ### Not on Windows yet
 
-Music controls, clipboard history, screenshots, colour picker, night light, Bluetooth, virtual desktops and choosing another speaker. Windows does not let a bar show other apps' tray icons, so the Windows taskbar stays below it.
+The sheep is there, but it cannot answer questions or watch coding agents. Also missing: music controls, clipboard history, screenshots, colour picker, night light, Bluetooth, virtual desktops and choosing another speaker. Windows does not let a bar show other apps' tray icons, so the Windows taskbar stays below it.
 
 ## Change it
 
@@ -144,6 +144,8 @@ baaaar set look.palette '"nord"'  # changes a setting
 ```
 
 ## The sheep and your coding agents
+
+Linux only for now.
 
 - **Answers** come from Claude Code with your own sign-in and count towards your plan. Settings > Layout > Companion has a local model instead, or none.
   It cannot run commands. Anything that is not harmless waits for your click.
