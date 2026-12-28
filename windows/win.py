@@ -140,7 +140,7 @@ class BITMAPINFO(Structure):
     _fields_ = [("size", DWORD), ("width", c_long), ("height", c_long), ("planes", c_ushort), ("depth", c_ushort), ("rest", DWORD * 6), ("colours", DWORD * 3)]
 
 
-pictures = {}
+icons = {}
 
 
 def icon(name):
@@ -156,7 +156,7 @@ def warm(names):
 
 
 def picture(name):
-    if name not in pictures:
+    if name not in icons:
         found = QImage()
         try:
             item = c_void_p()
@@ -168,8 +168,8 @@ def picture(name):
             gdi.DeleteObject(handle)
         except OSError:
             pass
-        pictures[name] = found        # only now: the other thread may look at any moment
-    return pictures[name]
+        icons[name] = found        # only now: the other thread may look at any moment
+    return icons[name]
 
 
 def image(handle):

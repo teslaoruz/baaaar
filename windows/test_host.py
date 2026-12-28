@@ -23,6 +23,11 @@ assert len(scripts) > 8, "the search for scripts finds nothing"
 for f, script in scripts:
     assert any(p in script for p in pieces), f"{f.name}: Windows has no answer to {script[:90]}"
 
+# No function there has the name of something else.
+made = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+made += [t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)]
+assert len(made) == len(set(made)), {n for n in made if made.count(n) > 1}
+
 # Both systems offer host.py the same functions.
 used = set(re.findall(r"\bsystem\.([a-z_]+)\(", (HERE / "host.py").read_text(encoding="utf-8")))
 for name in ("win.py", "linux.py"):
