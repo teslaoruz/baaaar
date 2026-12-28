@@ -183,9 +183,12 @@ PanelWindow {
     Timer { id: tidy; interval: 1500; onTriggered: { gc(); purge.visible = true } }      // what a panel used goes back now, not when more is needed
     Timer { running: purge.visible; interval: 100; onTriggered: purge.visible = false }
 
+    // On Windows the first window of this kind takes seconds to come, so it comes once while nobody waits for it.
+    Timer { id: warming; interval: 500 }
+    Timer { running: Wm.desktop === "Windows"; interval: 1500; onTriggered: warming.start() }
     LazyLoader {
         id: above
-        active: win.open || shine.value > 0 || win.nudging || fading.running
+        active: win.open || warming.running || shine.value > 0 || win.nudging || fading.running
         PanelWindow {
             id: top
             property alias body: body

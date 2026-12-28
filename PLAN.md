@@ -15,7 +15,7 @@ It must not need Noctalia. Everything can be changed: colours, surface, order, a
   generated from `OPTIONS` there. `LOOKS` are one-click presets, `PALETTES` the colour sets.
 - Weather and lyrics stay off until switched on, because they send a town or song names to a server.
 - The mascot is the sheep of the logo (`assets/logo.svg`, `ui/Sheep.qml`). On the bar it looks over the edge (`reach` of a module: how far it
-  sticks out). It is the companion's face and still a tool: no games, no feeding. Its dot means something (amber needs you, green is done)
+  sticks out) and sits on its neighbour (`rides`: no place of its own), because a place under it would be empty. It is the companion's face and still a tool: no games, no feeding. Its dot means something (amber needs you, green is done)
   or is not there. It speaks up only when something needs an answer, ended while nobody looked, or was asked for.
 - Agents: `agents/emba-hook`, `hooks.py` and `opencode.js` come from [Emba](https://github.com/teslaoruz/emba) and speak its
   protocol: one JSON line per event to `$XDG_RUNTIME_DIR/emba.sock`, a permission request waits for one line back, a closed

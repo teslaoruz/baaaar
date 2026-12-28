@@ -24,9 +24,10 @@ jobs:
       - run: pacman -Syu --noconfirm --needed quickshell python ttf-material-symbols-variable git sway mesa grim >/dev/null
       - uses: actions/checkout@v4
       - run: |
-          export XDG_RUNTIME_DIR=/tmp/run WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 HOME=/tmp/home
+          export XDG_RUNTIME_DIR=/tmp/run WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 LIBGL_ALWAYS_SOFTWARE=1 HOME=/tmp/home
           mkdir -p -m 700 $XDG_RUNTIME_DIR $HOME pictures
-          echo 'output HEADLESS-1 resolution 1600x900' > /tmp/sway; sway -c /tmp/sway > /tmp/sway.log 2>&1 &
+          echo 'output HEADLESS-1 resolution 1600x900' > /tmp/sway; cp /usr/bin/sway /tmp/sway-here      # the copy lacks a privilege that a container does not give
+          /tmp/sway-here -c /tmp/sway > /tmp/sway.log 2>&1 &
           sleep 3; export WAYLAND_DISPLAY=wayland-1
           sh run.sh > /tmp/bar.log 2>&1 &
           for i in $(seq 20); do sleep 1; sh run.sh get look.theme && break; done
