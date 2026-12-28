@@ -290,7 +290,9 @@ class Panels(QObject):
     @Slot(QQuickWindow, int, bool)
     def reserve(self, window, height, bottom):
         window.setProperty("low", bottom)
-        self._inset(window, system.window_reserve(window, height, bottom))
+        inset = system.window_reserve(window, height, bottom)
+        if inset is not None:         # a panel keeps no strip, and has nothing to say about the bar's
+            self._inset(window, inset)
 
     @Slot(bool)
     def stayAwake(self, on):

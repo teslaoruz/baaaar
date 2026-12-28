@@ -32,7 +32,7 @@ Item {
         }
     }
 
-    Sheep { visible: root.look === "sheep"; size: root.size; ink: root.ink; tone: root.tone; busy: Agents.working > 0; thinking: Companion.thinking }
+    Sheep { visible: root.look === "sheep"; anchors.centerIn: parent; size: root.size * 1.25; tone: root.tone; busy: Agents.working > 0; thinking: Companion.thinking }
     Item {
         id: ring
         visible: root.look === "ring"

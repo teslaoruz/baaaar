@@ -1,46 +1,77 @@
-// The mascot: the sheep of the logo, in the colours of the bar. White on a dark bar, a black sheep on a light one.
-// It turns amber when somebody needs you and green when something is done. It looks around while there is work, and sleeps when it is to be quiet.
+// The companion's face: a sheep. On the bar it looks over the edge from behind, with its paws on it; in a panel it is a whole head.
+// It turns amber and comes up when somebody needs you, and is green with its eyes shut when something is done.
+// Its colours are its own: over the edge there is no bar behind it but whatever is on the screen, so it brings its own outline.
 import QtQuick
 import qs.core
 
 Item {
     id: root
-    property real size: 24
-    property color ink: Theme.text
+    property real size: 38            // how wide it is
+    property bool peek: false
+    property bool gone: false         // behind the bar
+    property bool low: false          // only its wool and its paws show
+    property bool flip: false         // the bar is at the top, so it hangs down from it
     property string tone: ""          // warn, good
     property bool busy: false
     property bool thinking: false
-    readonly property color wool: tone === "warn" ? Theme.warn : tone === "good" ? Theme.good : ink
-    readonly property color face: Qt.alpha(Theme.back, 1)
+    readonly property real u: size / 50
+    readonly property real over: Math.ceil(33 * u)       // it never comes further over the edge than this
+    readonly property color wool: tone === "warn" ? "#ff9d5c" : tone === "good" ? "#7ad3a0" : "#fffdf7"
+    readonly property color dark: "#2b2540"
     readonly property bool shut: blink || tone === "good" || (Sys.quiet && !tone)
     readonly property bool up: tone === "warn"
-    readonly property real u: size / 48
     property bool blink: false
     property int glance: 0            // -1, 0, 1
-    width: size; height: size
+    width: size; height: peek ? over : 47 * u
+    rotation: flip ? 180 : 0
     Accessible.ignored: true
     onBusyChanged: glance = 0
     // Each step redraws the bar, so there are few: a blink now and then, a look to the other side while somebody works.
     Timer {
-        repeat: true; running: Config.c.motion.on && root.visible && !root.tone
+        repeat: true; running: Config.c.motion.on && root.visible && !root.gone && !root.low && !root.tone
         interval: root.blink ? 130 : root.thinking ? 500 : root.busy ? 1800 : 9000
         onTriggered: { if (root.busy || root.thinking) { root.blink = false; root.glance = root.glance > 0 ? -1 : 1 } else root.blink = !root.blink }
     }
-    /// A round shape; cx and cy count from the middle.
+    Spring { id: rise; to: root.gone ? 0 : root.low ? 8 : root.up ? 32 : 28; omega: 20; zeta: 0.7 }
+
+    /// A round shape; cx counts from the middle, cy from the edge it looks over.
     component Spot: Rectangle {
         property real cx
         property real cy
         property real w
         property real h: w
         width: w * root.u; height: h * root.u; radius: Math.min(width, height) / 2
-        x: root.width / 2 + cx * root.u - width / 2; y: root.height / 2 + cy * root.u - height / 2
+        x: head.width / 2 + cx * root.u - width / 2; y: cy * root.u - height / 2
         antialiasing: true; color: root.wool
     }
-    // The wool, the ears and the face in it, the fringe, the eyes.
-    Repeater { model: 9; Spot { required property int index; readonly property real a: index * 2 * Math.PI / 9 - Math.PI / 2; cx: 15.5 * Math.cos(a); cy: 13.5 * Math.sin(a); w: 16.4 } }
-    Spot { cx: 0; cy: 0; w: 32; h: 28 }
-    Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 14.2; cy: root.up ? -2 : 1.2; w: 12.8; h: 7.4; rotation: modelData * (root.up ? -22 : 24); color: root.face } }
-    Spot { cx: 0; cy: 4; w: 18.4; h: 24; color: root.face }
-    Repeater { model: [[-6, -8, 9.2], [0, -8.6, 10.8], [6, -8, 9.2]]; Spot { required property var modelData; cx: modelData[0]; cy: modelData[1]; w: modelData[2] } }
-    Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 4.2 + root.glance * 1.8; cy: root.thinking ? 1.6 : 3; w: root.shut ? 5.4 : 4.8; h: root.shut ? 1.9 : 5.4 } }
+    component Puffs: Repeater {
+        property real rim: 0
+        model: [[0, -17, 19], [-10.5, -14, 17], [10.5, -14, 17], [-16.5, -5, 14], [16.5, -5, 14], [-14, 4, 13], [14, 4, 13], [-8, 10, 13], [8, 10, 13], [0, 11, 13]]
+        Spot { required property var modelData; cx: modelData[0]; cy: modelData[1]; w: modelData[2] + rim * 2; color: rim ? root.dark : root.wool }
+    }
+    Item {
+        anchors.fill: parent
+        clip: root.peek
+        Item {
+            id: head
+            width: parent.width; y: root.peek ? parent.height + (28 - rise.value) * root.u : 28 * root.u
+            Puffs { rim: 1.4 }
+            Puffs {}
+            Spot { cx: 0; cy: -2; w: 30; h: 30 }
+            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 13.5; cy: root.up ? -11.5 : -8.5; w: 13.2; h: 7.2; rotation: modelData * (root.up ? -24 : 16); color: root.dark } }
+            Spot { cx: 0; cy: -4; w: 19; h: 24; color: root.dark }
+            Repeater { model: [[-5, -15.5, 8.8], [0, -16.5, 10], [5, -15.5, 8.8]]; Spot { required property var modelData; cx: modelData[0]; cy: modelData[1]; w: modelData[2] } }
+            Repeater { model: [-1, 1]; Spot { required property int modelData; cx: modelData * 4.3 + root.glance * 1.8; cy: root.thinking ? -6.8 : -5.2; w: root.shut ? 5.2 : 4.8; h: root.shut ? 1.8 : 5.8; color: "#fffdf7" } }
+        }
+    }
+    Repeater {
+        model: root.peek ? [-1, 1] : []
+        Rectangle {
+            required property int modelData
+            readonly property real out: Math.max(0, Math.min(1, rise.value / 8))
+            width: 10 * root.u; height: 12.4 * root.u * out; radius: width / 2; visible: out > 0.1
+            x: root.width / 2 + modelData * 13 * root.u - width / 2; y: root.height - 3.6 * root.u * out
+            antialiasing: true; color: "#fffdf7"; border { width: 1.4 * root.u; color: root.dark }
+        }
+    }
 }

@@ -16,6 +16,7 @@ Item {
     property string tip: ""
     property real pad: bar.b.padding
     property real grow: 0              // taller than the bar by this much on each side
+    property real reach: 0             // sticks out over the edge of the bar by this much
     property alias spacing: row.spacing
     default property alias content: row.data
     signal clicked(int button)

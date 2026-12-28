@@ -97,8 +97,8 @@ PanelWindow {
         Region {
             required property var modelData
             readonly property bool seen: modelData.visible && modelData.opacity > 0.4 && Theme.blur
-            x: Math.round(modelData.x * win.s); y: Math.round((modelData.y + line.y) * win.s)
-            width: seen ? Math.round(modelData.width * win.s) : 0; height: Math.round(modelData.height * win.s)
+            x: Math.round(modelData.x * win.s); y: Math.round((modelData.y + (modelData.lead ?? 0) + line.y) * win.s)
+            width: seen ? Math.round(modelData.width * win.s) : 0; height: Math.round((modelData.height - (modelData.reach ?? 0)) * win.s)
             radius: Math.round((modelData.radius ?? modelData.glass.radius) * win.s)
         }
     }
@@ -156,7 +156,8 @@ PanelWindow {
             fill: Theme.panel; radius: 9
             width: Math.min(words.implicitWidth, 420) + 20; height: 28
             x: Math.min(win.wide - width - 6, Math.max(6, win.hintX - width / 2))
-            y: win.bottom ? line.y - height - 7 : line.y + line.height + 7
+            readonly property real off: 7 + (win.hinted?.reach ?? 0)
+            y: win.bottom ? line.y - height - off : line.y + line.height + off
             Txt { id: words; anchors.centerIn: parent; width: parent.width - 20; text: win.hintText; size: 12.5; horizontalAlignment: Text.AlignHCenter }
         }
     }
@@ -207,7 +208,7 @@ PanelWindow {
                 scale: win.s; transformOrigin: Item.TopLeft
                 Keys.onEscapePressed: win.close()
                 MouseArea { anchors.fill: parent; enabled: win.open && !win.handing; onClicked: win.close() }
-                Nudge { id: nudge; bar: win; readonly property real off: win.b.margin + win.b.height + 8 + (pop.on ? pop.height + 8 : 0); y: win.bottom ? sheet.height - off - height : off }
+                Nudge { id: nudge; bar: win; readonly property real off: win.b.margin + win.b.height + 8 + (by?.reach ?? 0) + (pop.on ? pop.height + 8 : 0); y: win.bottom ? sheet.height - off - height : off }
                 // Over the bar there is a panel now, so messages come at the other edge of the screen.
                 Pop { bar: win; here: win.open; y: win.bottom ? 24 : sheet.height - height - 24 }
                 Glass {

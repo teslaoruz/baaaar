@@ -20,7 +20,7 @@ var DEFAULTS = {
     power: { items: ["lock", "sleep", "hibernate", "logout", "restart", "off"] },
     quick: { tiles: ["dark", "awake", "night", "quiet", "focus", "look", "region", "pick", "wallpaper"] },
     mod: {
-        start: { icon: "sheep" },      // "" is four squares
+        start: { icon: "" },      // "" is four squares
         workspaces: { style: "numbers", empty: true },
         apps: { pinned: [], size: 28, plate: true, mark: "dash", here: false },
         pill: { idle: "none", name: "", volume: true, wave: false, lyrics: false, width: 200 },
@@ -173,7 +173,7 @@ var OPTIONS = [
     { p: "System", k: "services.weekStart", l: "Week starts on", o: [[1, "Monday"], [0, "Sunday"], [6, "Saturday"]] },
     { p: "System", k: "services.lock", l: "Lock command", t: "loginctl lock-session" },
     { p: "System", k: "services.search", l: "Web search", t: "https://duckduckgo.com/?q=" },
-    { m: "start", k: "mod.start.icon", l: "Icon", t: "sheep, or a Material Symbols name" },
+    { m: "start", k: "mod.start.icon", l: "Icon", t: "Four squares, or a Material Symbols name" },
     { m: "workspaces", k: "mod.workspaces.style", l: "Style", o: ["numbers", "dots", "lines", "apps"] },
     { m: "workspaces", k: "mod.workspaces.empty", l: "Show empty ones" },
     { m: "apps", k: "mod.apps.size", l: "Icon size", r: [16, 44, 1] },

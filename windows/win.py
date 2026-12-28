@@ -264,7 +264,7 @@ def place(window, height, bottom, new=False):
 def window_reserve(window, height, bottom):
     known = window in bars
     if not height and not known:
-        return 0
+        return None
     inset = place(window, height, bottom, new=not known)
     if height:
         bars[window] = [height, bottom, inset]

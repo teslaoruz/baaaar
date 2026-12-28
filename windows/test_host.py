@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtGui import QGuiApplication
 
 import host
 
@@ -38,7 +38,9 @@ assert hit([(0, 0, 10, 10, False)], 9, 9) and not hit([(0, 0, 10, 10, False)], 1
 assert not hit([(0, 0, 100, 100, False), (0, 90, 100, 10, True)], 50, 95)
 
 # A list keeps what stays, and says exactly what changed.
-app = QCoreApplication.instance() or QCoreApplication([])
+if os.name != "nt":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+app = QGuiApplication([])          # pictures need more than a QCoreApplication
 for old, new in (("abcd", "dbxa"), ("", "ab"), ("ab", ""), ("abc", "cab"), ("aab", "aba"), ("abc", "abc")):
     model, seen = host.Values(values=old), list(old)
     model.rowsAboutToBeRemoved.connect(lambda p, a, b: seen.__delitem__(slice(a, b + 1)))
@@ -49,7 +51,6 @@ for old, new in (("abcd", "dbxa"), ("", "ab"), ("ab", ""), ("abc", "cab"), ("aab
 
 if os.name == "nt":
     import win
-    from PySide6.QtGui import QGuiApplication
     print("memory:", win.pretend("/proc/meminfo").split("\n")[0], "| net:", win.pretend("/proc/net/dev").strip())
     assert float(win.pretend("/proc/uptime")) > 0
     assert len(win.pretend("/proc/stat").split("\n")) == os.cpu_count() + 1

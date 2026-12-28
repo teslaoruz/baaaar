@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.core
 import qs.ui
 
@@ -11,9 +10,8 @@ Mod {
     Item {
         readonly property real side: Config.c.mod.apps.plate ? Math.min(Config.c.mod.apps.size, root.bar.b.height - 12) : 20
         width: side; height: side; anchors.verticalCenter: parent.verticalCenter
-        Plate { visible: Config.c.mod.apps.plate && !logo.visible; size: parent.side }
-        Image { id: logo; visible: root.o.icon === "sheep"; anchors.fill: parent; source: "file://" + Quickshell.shellPath("assets/sheep.svg"); sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio) }
-        Icon { visible: !!root.o.icon && !logo.visible; name: root.o.icon; size: 20; color: root.lit; anchors.centerIn: parent }
+        Plate { visible: Config.c.mod.apps.plate; size: parent.side }
+        Icon { visible: !!root.o.icon; name: root.o.icon; size: 20; color: root.lit; anchors.centerIn: parent }
         // Four squares.
         Grid {
             visible: !root.o.icon

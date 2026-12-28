@@ -16,15 +16,17 @@ Item {
     readonly property bool alone: (bar.b.join === "islands" || bar.b.capsules) && !/^(spacer|divider)2?$/.test(name)
     readonly property bool capsule: bar.b.capsules && bar.b.join !== "islands"
     readonly property real grow: !alone || !mod ? 0 : capsule ? -5 : mod.grow
+    readonly property real reach: mod?.reach ?? 0
+    readonly property real lead: bar.bottom ? reach : 0      // what of that is above it
     readonly property bool hovered: hover.hovered
     readonly property alias glass: glass
     readonly property string tip: mod?.tip ?? ""
     onTipChanged: if (bar.hinted === root) tip ? bar.hintText = tip : bar.hint(null)
 
     x: place.value
-    y: -grow
+    y: -grow - lead
     width: size.value
-    height: bar.b.height + grow * 2
+    height: bar.b.height + grow * 2 + reach
     visible: width > 1
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 140 } }
@@ -51,7 +53,7 @@ Item {
         return !!what
     }
     Item {
-        anchors.fill: parent
+        anchors { fill: parent; topMargin: root.lead; bottomMargin: root.reach - root.lead }
         Glass { id: glass; anchors.fill: parent; visible: root.alone; inner: root.capsule; fill: root.capsule ? Qt.alpha(Theme.text, 0.07) : Theme.island }
         Rectangle {
             anchors { fill: parent; margins: root.alone ? 0 : 3 }
@@ -61,7 +63,7 @@ Item {
         }
         MouseArea {
             id: press
-            anchors.fill: parent
+            anchors { fill: parent; topMargin: -root.lead; bottomMargin: root.lead - root.reach }
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             Accessible.role: Accessible.Button
             Accessible.name: root.mod?.tip || root.name
@@ -78,7 +80,7 @@ Item {
         // Something held over the bar: the companion and the apps do something with it themselves, everywhere else it goes on the shelf.
         DropArea {
             id: landing
-            anchors.fill: parent
+            anchors.fill: press
             onPositionChanged: d => d.accept(Qt.CopyAction)      // never a move: the file stays where it is
             onEntered: d => { d.accept(Qt.CopyAction); root.bar.hint(root, root.name === "companion" ? "Ask " + Companion.name + " about it" : root.name === "apps" ? "" : "Put it on the shelf") }
             onExited: root.bar.hint(null)
