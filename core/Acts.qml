@@ -9,11 +9,12 @@ import "logic.js" as L
 Singleton {
     id: root
     readonly property int power: PowerProfiles.profile
+    readonly property bool linux: Wm.desktop !== "Windows"      // shortcut: what only works there is hidden; add it to windows/win.py to show it
     readonly property var all: ({
         control: { icon: "tune", title: "Quick settings", panel: "quick" },
         settings: { icon: "settings", title: "Settings", panel: "settings" },
-        clipboard: { icon: "content_paste", title: "Clipboard", panel: "clipboard" },
-        capture: { icon: Tools.recording ? "stop_circle" : "screenshot_region", title: "Capture", panel: "capture", on: Tools.recording },
+        clipboard: { icon: "content_paste", title: "Clipboard", can: root.linux, panel: "clipboard" },
+        capture: { icon: Tools.recording ? "stop_circle" : "screenshot_region", title: "Capture", can: root.linux, panel: "capture", on: Tools.recording },
         wallpaper: { icon: "wallpaper", title: "Wallpaper", panel: "wallpaper" },
         shelf: { icon: "inventory_2", title: "Shelf", panel: "shelf" },
         companion: { icon: "motion_photos_on", title: Companion.name, panel: "companion" },
@@ -31,7 +32,7 @@ Singleton {
         edit: { icon: "draw", title: "Capture and draw", can: Tools.shoots && !!(Tools.has.satty || Tools.has.swappy), away: true, run: () => Tools.shoot("edit") },
         words: { icon: "document_scanner", title: "Copy text", can: Tools.shoots && !!Tools.has.tesseract, away: true, run: () => Tools.shoot("words") },
         record: { icon: Tools.recording ? "stop_circle" : "radio_button_checked", title: Tools.recording ? "Stop" : "Record", on: Tools.recording, can: !!(Tools.has["gpu-screen-recorder"] || Tools.has["wf-recorder"]), away: true, run: () => Tools.record() },
-        pick: { icon: "colorize", title: "Pick colour", away: true, run: () => Tools.pick() },
+        pick: { icon: "colorize", title: "Pick colour", can: root.linux, away: true, run: () => Tools.pick() },
         shuffle: { icon: "shuffle", title: "Other wallpaper", run: () => Tools.shuffle() },
         profile: { icon: root.power === PowerProfile.Performance ? "bolt" : root.power === PowerProfile.PowerSaver ? "eco" : "speed", title: root.power === PowerProfile.Performance ? "Fast" : root.power === PowerProfile.PowerSaver ? "Saving" : "Balanced", on: root.power !== PowerProfile.Balanced, run: () => root.next() },
         lock: { icon: "lock", title: "Lock", away: true, run: () => Wm.sh(Config.c.services.lock) },

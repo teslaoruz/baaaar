@@ -10,6 +10,7 @@ Item {
     property bool peek: false
     property bool gone: false         // behind the bar
     property bool low: false          // only its wool and its paws show
+    property bool stretch: false      // comes up a little: the pointer is on it
     property bool flip: false         // the bar is at the top, so it hangs down from it
     property string tone: ""          // warn, good
     property bool busy: false
@@ -32,7 +33,7 @@ Item {
         interval: root.blink ? 130 : root.thinking ? 500 : root.busy ? 1800 : 9000
         onTriggered: { if (root.busy || root.thinking) { root.blink = false; root.glance = root.glance > 0 ? -1 : 1 } else root.blink = !root.blink }
     }
-    Spring { id: rise; to: root.gone ? 0 : root.low ? 8 : root.up ? 32 : 28; omega: 20; zeta: 0.7 }
+    Spring { id: rise; to: root.gone ? 0 : root.low ? 8 : root.up || root.stretch ? 32 : 28; omega: 20; zeta: 0.7 }
 
     /// A round shape; cx counts from the middle, cy from the edge it looks over.
     component Spot: Rectangle {

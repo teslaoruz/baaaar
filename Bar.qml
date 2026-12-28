@@ -28,6 +28,14 @@ PanelWindow {
     property var held: null
     onBChanged: held = null
     Timer { running: !!win.held && !over.hovered && !win.open; interval: 500; onTriggered: win.held = null }
+    /// The nearest part beside `name` that something can sit on.
+    function perch(name) {
+        const z = zones.find(z => z.includes(name)) ?? [], at = z.indexOf(name)
+        const near = z.slice(0, at).reverse().concat(z.slice(at + 1)).map(n => isles.find(i => i.name === n))
+        return near.find(i => i && i.shown && !i.mod.rides && !/^(spacer|divider)/.test(i.name)) ?? null
+    }
+    /// How far something sticks out over the bar between these two places, for what floats over it.
+    function reachOver(x, width) { return Math.max(0, ...isles.filter(i => i.visible && i.reach && i.x < x + width && i.x + i.width > x).map(i => i.reach)) }
     readonly property real edgeRoom: b.margin + (b.capsules && b.join === "bar" ? 5 : 0)
     /// What is left between the islands; asked when one wants to unfold.
     function spare() { return room - (wants.apps ?? 0) }
@@ -156,7 +164,7 @@ PanelWindow {
             fill: Theme.panel; radius: 9
             width: Math.min(words.implicitWidth, 420) + 20; height: 28
             x: Math.min(win.wide - width - 6, Math.max(6, win.hintX - width / 2))
-            readonly property real off: 7 + (win.hinted?.reach ?? 0)
+            readonly property real off: 7 + win.reachOver(x, width)
             y: win.bottom ? line.y - height - off : line.y + line.height + off
             Txt { id: words; anchors.centerIn: parent; width: parent.width - 20; text: win.hintText; size: 12.5; horizontalAlignment: Text.AlignHCenter }
         }

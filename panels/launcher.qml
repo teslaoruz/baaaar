@@ -205,7 +205,7 @@ Panel {
             x: 200; y: 4; spacing: 6
             Btn { icon: "mood"; text: "Emoji"; flat: root.mode !== "emoji"; on: root.mode === "emoji"; onClicked: { field.text = ":"; root.at = 0; field.input.forceActiveFocus() } }
             Btn { icon: "terminal"; text: "Command"; flat: root.mode !== "command"; on: root.mode === "command"; onClicked: { field.text = ">"; field.input.forceActiveFocus() } }
-            Btn { visible: Config.c.services.clipboard; icon: "content_paste"; label: "Clipboard"; onClicked: root.bar.show("clipboard", root.bar.origin) }
+            Btn { visible: Config.c.services.clipboard && Acts.linux; icon: "content_paste"; label: "Clipboard"; onClicked: root.bar.show("clipboard", root.bar.origin) }
             Btn { icon: "settings"; label: "Settings"; onClicked: root.bar.show("settings", root.bar.origin) }
         }
         PowerRow { bar: root.bar; anchors.right: parent.right; y: 4 }

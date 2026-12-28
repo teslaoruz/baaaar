@@ -12,8 +12,10 @@ Item {
     readonly property var mod: loader.item
     readonly property bool tucked: bar.folds && name !== "more" && bar.b.tucked.includes(name)
     readonly property bool shown: (mod?.shown ?? false) && (!tucked || bar.unfolded || mod.urgent)
-    readonly property real want: shown ? Math.ceil(mod.implicitWidth + mod.pad * 2 - 0.05) : 0
-    readonly property bool alone: (bar.b.join === "islands" || bar.b.capsules) && !/^(spacer|divider)2?$/.test(name)
+    /// The island this one sits on, if it rides.
+    readonly property var perch: shown && mod?.rides ? bar.perch(name) : null
+    readonly property real want: perch ? 0 : shown ? Math.ceil(mod.implicitWidth + mod.pad * 2 - 0.05) : 0
+    readonly property bool alone: !perch && (bar.b.join === "islands" || bar.b.capsules) && !/^(spacer|divider)2?$/.test(name)
     readonly property bool capsule: bar.b.capsules && bar.b.join !== "islands"
     readonly property real grow: !alone || !mod ? 0 : capsule ? -5 : mod.grow
     readonly property real reach: mod?.reach ?? 0
@@ -23,10 +25,10 @@ Item {
     readonly property string tip: mod?.tip ?? ""
     onTipChanged: if (bar.hinted === root) tip ? bar.hintText = tip : bar.hint(null)
 
-    x: place.value
-    y: -grow - lead
-    width: size.value
-    height: bar.b.height + grow * 2 + reach
+    x: perch ? perch.x + Math.max((perch.width - width) / 2, perch.width - width - 9) : place.value
+    y: perch && !bar.bottom ? bar.b.height : -grow - lead
+    width: perch ? mod.rides : size.value
+    height: (perch ? 0 : bar.b.height + grow * 2) + reach
     visible: width > 1
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 140 } }
@@ -38,7 +40,8 @@ Item {
     HoverHandler {
         id: hover
         onHoveredChanged: {
-            if (hovered) root.bar.held = { name: root.name, x: Math.round(place.value - root.bar.b.ends) }
+            if (root.mod) root.mod.hovered = hovered
+            if (hovered && !root.perch) root.bar.held = { name: root.name, x: Math.round(place.value - root.bar.b.ends) }
             if (!hovered) root.bar.unhint(root)
             else if (root.tip) root.bar.hint(root, root.tip)
             hovered ? unfold.restart() : unfold.stop()
@@ -59,7 +62,7 @@ Item {
             anchors { fill: parent; margins: root.alone ? 0 : 3 }
             radius: root.alone ? glass.radius : Math.min(glass.radius, height / 2, 10)
             color: root.bar.panel && root.bar.origin === root ? Theme.track : Theme.glow
-            visible: !!root.mod?.panel && (hover.hovered || (!!root.bar.panel && root.bar.origin === root))
+            visible: !root.perch && !!root.mod?.panel && (hover.hovered || (!!root.bar.panel && root.bar.origin === root))
         }
         MouseArea {
             id: press
@@ -86,7 +89,7 @@ Item {
             onExited: root.bar.hint(null)
             onDropped: d => { root.bar.hint(null); root.mod.give ? root.mod.give(d) : Shelf.take(d) }
         }
-        Rectangle { visible: landing.containsDrag; anchors.fill: parent; radius: glass.radius; color: Qt.alpha(Theme.accent, 0.2); border { width: 2; color: Theme.accent } }
+        Rectangle { visible: landing.containsDrag; anchors.fill: landing; radius: glass.radius; color: Qt.alpha(Theme.accent, 0.2); border { width: 2; color: Theme.accent } }
         Loader { id: loader; anchors.horizontalCenter: parent.horizontalCenter; height: parent.height }
     }
     Component.onCompleted: loader.setSource(Quickshell.shellPath("modules/" + L.file(name) + ".qml"), { bar: root.bar, kind: name })

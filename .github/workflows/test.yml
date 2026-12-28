@@ -15,6 +15,31 @@ jobs:
       - run: node test.mjs
       - run: for f in *.sh core/*.sh; do sh -n "$f"; done
 
+  # What the README says for Arch Linux, on a fresh one, in a desktop without a screen.
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 15
+    steps:
+      - run: pacman -Syu --noconfirm --needed quickshell python ttf-material-symbols-variable git sway mesa grim >/dev/null
+      - uses: actions/checkout@v4
+      - run: |
+          export XDG_RUNTIME_DIR=/tmp/run WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 HOME=/tmp/home
+          mkdir -p -m 700 $XDG_RUNTIME_DIR $HOME pictures
+          echo 'output HEADLESS-1 resolution 1600x900' > /tmp/sway; sway -c /tmp/sway > /tmp/sway.log 2>&1 &
+          sleep 3; export WAYLAND_DISPLAY=wayland-1
+          sh run.sh > /tmp/bar.log 2>&1 &
+          for i in $(seq 20); do sleep 1; sh run.sh get look.theme && break; done
+          sleep 3; grim pictures/arch.png || true
+          sh run.sh toggle launcher && sleep 3; grim pictures/arch-launcher.png || true
+          sh run.sh close || { cat /tmp/sway.log /tmp/bar.log; exit 1; }
+          grep -iE 'error|loaded' /tmp/bar.log | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arch
+          path: pictures/
+
   # Builds the installer, then does what the README says with it on a real desktop: install, use, uninstall.
   windows:
     runs-on: windows-latest
@@ -31,6 +56,7 @@ jobs:
       - run: python windows/test_host.py
       - name: Build
         run: |
+          Copy-Item "$env:pythonLocation\LICENSE.txt" licenses\python-PSF.txt        # Python comes along in the installer
           $data = foreach ($p in "core","ui","modules","panels","shaders","agents","assets","licenses") { "--add-data"; "$p;$p" }
           $data += foreach ($p in "core","qml","fonts") { "--add-data"; "windows/$p;windows/$p" }
           $data += foreach ($p in "Bar.qml","shell.qml","LICENSE") { "--add-data"; "$p;." }

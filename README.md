@@ -1,110 +1,193 @@
-# Bar
+<div align="center">
 
-A desktop bar for Linux that works on its own: niri, Hyprland and KDE Plasma. Every colour, shape, size, position
-and animation can be changed, from a settings window or one JSON file.
+<img src="assets/logo.svg" width="112" alt="A sheep looking over a bar">
 
-Inspired by [Smooth](https://github.com/fursonek/smooth), a bar for Windows. Two small functions in `core/logic.js`, `spring` and `accent`, are
-adapted from its `motion` and `shapes` crates, which are under the MIT licence ([notice](licenses/smooth-MIT.txt)).
+# baaaar
 
-## What is on it
-- **An arrow** for what you rarely need: parts tucked behind it come out with a click, or by themselves when they matter (the other
-  keyboard layout, a full disk, something on the shelf). Right-click a part: "Tuck behind the arrow" or "Always show".
-- **Pill** in the middle, there only when it has something to show: music with lyrics that follow the singing, a timer, a recording.
-  Its width stays the same whatever the song says (Settings > Layout > Pill: "Width of the song").
-- **Messages** (notifications, volume, keyboard) float over the bar and move nothing on it.
-- **Modules**: start button, workspaces, apps (pin, open, group, drop a file on one to open it), processor, memory,
-  graphics, temperature, disk, network speed, network, Bluetooth, volume, microphone, brightness, battery, clock,
-  weather, window title, tray, keyboard layout, notifications, to-do, updates, Caps Lock, "microphone in use",
-  Claude limits, spaces and lines, and your own.
-- **Buttons** for one thing each: clipboard, capture, wallpaper, emoji, colour picker, record, dark, night light, stay
-  awake, quiet, focus timer, power profile, lock, sleep, log out, restart, shut down.
-- **Start menu**: favourites, categories, search in apps, windows and actions, sums and units, `:` for emoji, `>` for a command.
-- **Shelf**: drop files, pictures, links or words on it and drag them out again somewhere else, or copy and paste them.
-  Files stay where they are (or are copied, if you choose so). Removing one from the shelf never deletes your file.
-- **Companion**: a small ring in the corner, one piece for each coding agent that runs. Amber: one needs you, green: one is
-  done. Allow, deny or answer from the bar, go to an agent's terminal, see what each is doing. It also answers questions, looks
-  at a part of the screen or a file, searches the web, sets reminders, remembers what you tell it and changes the bar.
-- **Panels**: home (music, timer, to-do, calendar, screen time), quick settings, system, weather, clipboard history,
-  screenshots and recording, wallpapers, power, settings.
+**A desktop bar you can change completely, with a sheep looking over it.**
+
+Windows (early version) and Linux (niri, Hyprland, KDE Plasma)
+
+[Install](#install) · [What it does](#what-it-does) · [Change it](#change-it) · [Commands](#commands) · [Privacy](#what-leaves-your-computer) · [Problems](#when-something-is-wrong)
+
+<img src="docs/launcher-dark.png" width="820" alt="The bar on Windows with its start menu open, in the dark theme">
+
+</div>
 
 ## Install
-Needs [Quickshell](https://quickshell.org), Python and the font Material Symbols Rounded (Outlined and Sharp can be chosen).
-Optional, each for its own part: `cava` (sound wave, off by default because it draws all the time), NetworkManager, BlueZ, power-profiles-daemon, `wl-clipboard`
-(clipboard, shelf), `grim` and `slurp` (screenshots), `swappy` or `satty` (drawing on them), `tesseract` with a language
-(copy text from the screen), `wf-recorder` or `gpu-screen-recorder`, `hyprpicker`, `wlsunset`, `hyprsunset` or
-`gammastep` (night light), xdg-desktop-portal (dropping files on the bar), Claude Code (the companion's answers),
-python-gobject (KDE only). What is missing is left out or says so.
 
-    ./install.sh      # starts with every session, as the user service "baaaar"
-    ./uninstall.sh    # removes it, keeps your settings
+| System | |
+|---|---|
+| **Windows 11** | [Installer](#windows). Early version, see what is [not there yet](#not-on-windows-yet). |
+| **Linux** | [From this repository](#linux), on niri, Hyprland or KDE Plasma |
+| **macOS** | Not yet |
 
-If Noctalia is installed, its bar, notifications and volume popup are switched off while this one runs and come back when it
-stops (`./noctalia.sh show` does it by hand).
-On KDE, remove Plasma's own panel yourself. On Hyprland without uwsm, services do not start by themselves; add
-`/path/to/baaaar/run.sh` to the programs it starts. Always start it with `run.sh`: without it the bar needs about twice the memory.
+### Windows
+
+1. Download [**baaaar-setup.exe**](https://github.com/teslaoruz/baaaar/releases/latest/download/baaaar-setup.exe) and open it. It needs no administrator rights.
+2. Windows may say that it protected your PC, because the installer is not signed. If you want to go on, choose
+   **More info**, then **Run anyway**. The checksum is on the [release page](https://github.com/teslaoruz/baaaar/releases).
+3. The bar appears above the Windows taskbar and starts with Windows, if you leave that ticked.
+
+**Update:** run the newer installer over it. **Remove:** Windows Settings > Apps > Installed apps > baaaar. Your own settings
+stay in `%APPDATA%\baaaar`; delete that folder too if you do not want them any more. **Stop it for now:** right-click the sheep near the clock of the
+Windows taskbar, then Quit.
+
+Every change to this repository installs, uses and removes it on a fresh Windows Server 2025, which has the desktop of Windows 11. It has not been tried on
+Windows 10 or with several screens.
+
+### Linux
+
+You need [Quickshell](https://quickshell.org) 0.3 or newer, Python 3 and the font Material Symbols Rounded. On Arch Linux:
+
+```sh
+sudo pacman -S --needed quickshell python ttf-material-symbols-variable git
+git clone https://github.com/teslaoruz/baaaar ~/.local/share/baaaar-app
+~/.local/share/baaaar-app/install.sh
+```
+
+On other distributions, [install Quickshell](https://quickshell.org/docs/v0.3.2/guide/install-setup/) and the
+[font](https://github.com/google/material-design-icons/tree/master/variablefont) first, then run the last two lines. Only Arch has been tried.
+
+- **niri:** nothing else to do. This is where it is used every day.
+- **Hyprland:** without uwsm, services do not start by themselves. Add `~/.local/share/baaaar-app/run.sh` to the programs Hyprland
+  starts. Tried in a nested session only.
+- **KDE Plasma:** remove Plasma's own panel yourself. Install `python-gobject`. Tried with KDE's window manager in a virtual screen, not in a
+  full Plasma session.
+
+**Update:** `git -C ~/.local/share/baaaar-app pull`, then `systemctl --user restart baaaar`.
+**Remove:** `~/.local/share/baaaar-app/uninstall.sh`, then delete the folder. Your settings stay in `~/.config/baaaar`.
+
+<details>
+<summary>Optional programs, each for one part of the bar</summary>
+
+| For | Install |
+|---|---|
+| Network, Bluetooth, power profiles | NetworkManager, BlueZ, power-profiles-daemon |
+| Clipboard and shelf | `wl-clipboard` |
+| Screenshots, drawing on them, copying text from them | `grim` and `slurp`, `swappy` or `satty`, `tesseract` with a language |
+| Screen recording | `wf-recorder` or `gpu-screen-recorder` |
+| Colour picker | `hyprpicker` |
+| Night light | `wlsunset`, `hyprsunset` or `gammastep` |
+| Sound wave | `cava` |
+| The sheep's answers | [Claude Code](https://claude.com/claude-code), or a local model |
+
+What is missing is left out or says so. If Noctalia is installed, its bar, notifications and volume popup are switched off while baaaar runs and come back when it stops.
+
+</details>
+
+## What it does
+
+<img src="docs/bar.png" width="820" alt="The bar: start button, apps, network and sound, clock, and the sheep">
+
+- **Bar:** start button, workspaces, apps, network, sound, brightness, battery, processor, memory, weather, clock and many more. Drag the
+  parts where you want them. What you rarely need waits behind an arrow.
+- **Start menu:** search apps, windows and actions, do sums, `:` for emoji, `>` for a command.
+- **Panels:** quick settings, system load, calendar with timer and to-dos, clipboard, screenshots, wallpapers.
+- **Shelf:** drop files, pictures or links on the bar and drag them out again somewhere else.
+- **The sheep** answers questions, sets reminders and changes the bar for you. It also watches your coding agents (Claude Code, Codex, Gemini CLI,
+  opencode): an **orange dot** means one needs you, a **green dot** means one is done.
+
+<table>
+<tr>
+<td><img src="docs/home.png" alt="The home panel with clock, timer, to-dos and calendar"></td>
+<td><img src="docs/quick.png" alt="Quick settings"></td>
+<td><img src="docs/system.png" alt="Processor, memory, network and disks"></td>
+</tr>
+</table>
+
+### Not on Windows yet
+
+Music controls, clipboard history, screenshots, colour picker, night light, Bluetooth, virtual desktops and choosing another speaker. Windows does not let a bar show other apps' tray icons, so the Windows taskbar stays below it.
 
 ## Change it
-Right-click any part of the bar for its options, or open Settings: presets, style, colour, layout (drag modules between
-left, middle, right and off), size, motion, system. Sliders that unfold under the pointer are off, because they push the
-neighbours aside; Settings > Motion switches them on.
 
-The file is `~/.config/baaaar/config.json`. It holds only what you changed and is read again when you save it. All options
-with their defaults are at the top of [core/logic.js](core/logic.js). A few are only in the file:
+Right-click any part of the bar, or open **Settings**: presets, style, colours, layout, size, motion.
+
+<img src="docs/settings.png" width="640" alt="The settings window with its presets">
+
+Everything is also in one file, `~/.config/baaaar/config.json` (Windows: `%APPDATA%\baaaar\config.json`). It holds only what
+you changed, and the bar follows it as soon as you save. All options are at the top of [core/logic.js](core/logic.js). For example:
 
 ```json
 {
-  "bar": { "screens": ["eDP-1"] },
-  "colors": { "cpu": "#4ade80" },
+  "look": { "palette": "nord", "theme": "dark" },
+  "bar": { "edge": "top", "height": 40 },
+  "mod": { "companion": { "name": "Dolly", "mark": "sheep" } }
+}
+```
+
+On Linux you can add a part of your own. It appears under Settings > Layout, ready to be dragged onto the bar:
+
+```json
+{
   "custom": {
     "kernel": { "icon": "memory", "exec": "uname -r", "every": 60, "click": "foot btop", "tip": "Kernel" }
   }
 }
 ```
 
-A module of your own appears under Layout as soon as it is in `custom`; drag it onto the bar. `icon` is a
-[Material Symbols](https://fonts.google.com/icons) name, `exec` a command whose first line is shown every `every` seconds.
+`icon` is a [Material Symbols](https://fonts.google.com/icons) name, and `exec` a command whose first line is shown.
 
-## Mouse
-Click opens, right-click shows what can be done with it, the wheel changes it (volume, brightness, workspace), a middle
-click does the quick thing (mute, pause, close).
+**Mouse:** click opens, right-click shows options, the wheel changes (volume, brightness, workspace), middle click does the quick thing (mute, pause, close).
 
-## Keys and scripts
-    B="qs ipc -p /path/to/baaaar/shell.qml call baaaar"
-    $B toggle launcher          # home quick system weather clipboard capture wallpaper shelf companion claude session settings
-    $B act record               # any button by name: lock dark night quiet awake focus region look pick record ...
-    $B shelf ~/file.pdf         # puts a file (full path), a link or words on the shelf
-    $B ask "What is on today?"  # asks the companion
-    $B set look.palette '"nord"'
-    $B set bar.center '["pill"] '    # a list needs the space at the end, or qs takes it apart
+## Commands
 
-## Coding agents
-Press Connect in the companion's card to watch and answer Claude Code, Codex, Gemini CLI and opencode. It adds a small hook to
-their own settings (`~/.claude/settings.json`, `~/.codex/hooks.json` ...) and keeps a dated copy next to the file.
-`python3 agents/hooks.py status | install | uninstall` does the same by hand. Agents that are already open have to be started again.
+For keyboard shortcuts and scripts. On Linux the command is `~/.local/bin/baaaar`, on Windows `%LOCALAPPDATA%\Programs\baaaar\baaaar.exe`.
 
-- If the bar is not running or you answer in the terminal, the terminal decides as always. Nothing is ever allowed by itself.
-- A long command has to be opened in full before Allow appears, and buttons wait 0.9 s so that a stray click counts for nothing.
-- The hook and its protocol come from Emba. Only one program can listen: if Emba runs, the bar leaves the agents to it.
-  "Watches coding agents" in Settings > Layout > Companion switches this part off.
-- On KDE it cannot bring an agent's terminal to the front.
+```sh
+baaaar toggle launcher            # home quick system weather clipboard capture wallpaper shelf companion session settings
+baaaar act dark                   # any button by its name: lock night quiet awake focus ...
+baaaar ask "What is on today?"    # asks the sheep
+baaaar shelf ~/file.pdf           # puts a file, a link or words on the shelf
+baaaar set look.palette '"nord"'  # changes a setting
+```
 
-## The companion's answers
-By default they come from Claude Code with your own sign-in and count towards your plan. Settings > Layout > Companion has the
-model, the effort, a local model instead (any server that speaks the OpenAI format) or none at all.
-The model can read a file or a picture you hand to it, and search the web when you hand it nothing. For everything else it can
-only ask the bar for things on a fixed list:
-harmless ones (dark, quiet, timer, a to-do, a setting) happen at once and can be undone, all others wait for your click.
-It cannot run commands, and cannot change commands in the settings.
+## The sheep and your coding agents
 
-## What leaves the computer
-- **Companion**: only when you ask it something: your words, what you handed to it, what you told it to remember and, unless
-  "Is told about the computer" is off, the time, weather, load, music, to-dos, reminders, layout and what your agents are doing.
-  To Claude, or nowhere with a local model. Web searches go through Claude. What the hooks report stays on this computer.
-- **Weather** sends the town to open-meteo.com. **Lyrics** send song names to lrclib.net. Both are off until you switch them on.
-- **Updates**, if on the bar, ask your distribution's servers.
+- **Answers** come from Claude Code with your own sign-in and count towards your plan. Settings > Layout > Companion has a local model instead, or none.
+  It cannot run commands. Anything that is not harmless waits for your click.
+- **Agents:** press **Connect** in its card. That adds a small hook to the settings of your agents and keeps a dated copy of them.
+  Restart agents that are already open. `python3 agents/hooks.py uninstall` takes the hooks out again.
+- Nothing is ever allowed by itself. If the bar is not running, or you answer in the terminal, the terminal decides as always.
+- You would rather have no sheep? Settings > Layout > Companion > Mark has a ring, a dot and bars, or drag it off the bar.
 
-## Other systems
-Quickshell does not run on Windows or macOS. The modules and panels only read from the files in `core/`,
-so a port means replacing those and the window in `Bar.qml`.
+## What leaves your computer
 
-`node test.mjs` checks the logic. [PLAN.md](PLAN.md) has the decisions and gotchas.
+- **The sheep**, only when you ask it something: your words, what you handed to it or told it to remember, and a few facts about the computer
+  such as time, load and to-dos (Settings: "Is told about the computer"). They go to Claude, or nowhere with a local model.
+- **Weather** sends your town to open-meteo.com and **lyrics** send song names to lrclib.net. Both are off until you switch them on.
+- **Updates** (Linux), if you put it on the bar, asks your distribution's servers.
+
+Nothing else. There is no telemetry.
+
+## When something is wrong
+
+| What you see | What to do |
+|---|---|
+| Words such as `wifi` instead of icons (Linux) | Install the font Material Symbols Rounded, then restart the bar |
+| No bar (Linux) | `journalctl --user -u baaaar -n 50` says why |
+| No bar (Windows) | Start baaaar from the Start menu, then look at `%TEMP%\baaaar-log.txt` |
+| You changed something and want to go back | Rename `config.json`; the bar starts again with its defaults |
+| The bar uses a lot of memory (Linux) | Start it with `run.sh` or the service, not with `qs` directly |
+
+Something else? [Open an issue](https://github.com/teslaoruz/baaaar/issues) with your system and what the log says.
+
+## Working on it
+
+`node test.mjs` checks the logic and `python windows/test_host.py` the Windows part. [PLAN.md](PLAN.md) has the decisions and what was hard to
+find out. `windows\start.cmd` runs the bar from the source on Windows.
+
+## Thanks to
+
+- [Smooth](https://github.com/fursonek/smooth), a bar for Windows that inspired this one. Two small functions in `core/logic.js`, `spring` and `accent`, are adapted
+  from its MIT-licensed parts ([notice](licenses/smooth-MIT.txt)).
+- [Emba](https://github.com/teslaoruz/emba), where the hook for coding agents comes from.
+- [Quickshell](https://quickshell.org) and [Qt](https://www.qt.io) (LGPL-3.0), which it is built on.
+- [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0), [Unicode](https://www.unicode.org) for the emoji names,
+  [Open-Meteo](https://open-meteo.com) and [LRCLIB](https://lrclib.net).
+- The palettes Catppuccin, Gruvbox, Nord, Rosé Pine, Tokyo Night, Everforest and Dracula.
+
+## Licence
+
+[GPL-3.0](LICENSE): use it, change it, share it. Versions you share stay open under the same licence. Parts by others are in [licenses](licenses).
